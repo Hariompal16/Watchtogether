@@ -351,6 +351,3 @@ node --check server/sockets/index.js
 - Rotate credentials that have been exposed or shared publicly.
 - Use HTTPS for both frontend and backend services.
 
-## License
-
-This project is currently provided without a separately declared open-source license. Add a license file before distributing it publicly.
