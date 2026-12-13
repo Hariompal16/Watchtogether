@@ -45,10 +45,7 @@ Server events: `sync_state`, `playback_updated`, `video_changed`, `role_assigned
 
 Every management and playback event loads the caller's current membership from MongoDB before authorization. The frontend role display is purely a usability layer; it is never the permission authority.
 
-## Host live broadcast (LiveKit)
-
-Set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in `server/.env`. The server mints 15-minute, room-scoped tokens: only the current room host receives camera/microphone publishing grants; moderators and participants receive subscription-only tokens. Credentials never reach the client. Create a LiveKit Cloud project or self-hosted LiveKit server before using **Go live**.
 
 Live deployment URL:https://watchtogether-1-zbdn.onrender.com
 
-# Watchtogether
+
