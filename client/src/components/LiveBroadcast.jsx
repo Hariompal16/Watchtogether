@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, MediaDeviceFailure } from "livekit-client";
 import { Camera, CameraOff, Mic, MicOff, Radio, Square } from "lucide-react";
 import api from "../services/api";
+import LoadingButton from "./LoadingButton";
 const log = (event, data = {}) =>
   console.debug(`[WatchTogether LiveKit] ${event}`, data);
 
@@ -20,6 +21,7 @@ export default function LiveBroadcast({
   const [connected, setConnected] = useState(false),
     [camera, setCamera] = useState(false),
     [muted, setMuted] = useState(false),
+    [loading, setLoading] = useState(""),
     [error, setError] = useState("");
   const explainError = (e) => {
     const failure = MediaDeviceFailure.getFailure?.(e);
@@ -164,10 +166,11 @@ export default function LiveBroadcast({
     if (broadcast?.isLive && !isHost) connect(false);
     if (!broadcast?.isLive && !isHost && lkRoom.current) disconnect();
   }, [broadcast?.isLive, isHost, connect, disconnect]);
-  const start = () => connect(true);
+  const start = async () => { setLoading("start"); await connect(true); setLoading(""); };
   const stop = async () => {
+    setLoading("stop");
     await disconnect({ stopLocal: true });
-    socket?.emit("broadcast_stop", {}, (r) => !r?.ok && onNotice(r?.message));
+    socket?.emit("broadcast_stop", {}, (r) => { if (!r?.ok) onNotice(r?.message); setLoading(""); });
   };
   const toggleCamera = async () => {
     try {
@@ -205,14 +208,14 @@ export default function LiveBroadcast({
           {broadcast?.isLive ? "LIVE · Host camera" : "Host broadcast"}
         </span>
         {isHost && !broadcast?.isLive && (
-          <button className="small" onClick={start}>
+          <LoadingButton className="small" loading={loading === "start"} onClick={start}>
             Go live
-          </button>
+          </LoadingButton>
         )}
         {isHost && broadcast?.isLive && (
-          <button className="small danger" onClick={stop}>
+          <LoadingButton className="small danger" loading={loading === "stop"} onClick={stop}>
             <Square size={12} /> Stop live
-          </button>
+          </LoadingButton>
         )}
       </div>
       <div className="live-video">

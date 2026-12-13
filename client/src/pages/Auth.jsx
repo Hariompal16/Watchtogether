@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import LoadingButton from "../components/LoadingButton";
 export default function Auth({ register = false }) {
   const [form, setForm] = useState({}),
     [error, setError] = useState(""),
+    [loading, setLoading] = useState(false),
     { login } = useAuth(),
     nav = useNavigate();
   const submit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       await login(
         register ? "/auth/register" : "/auth/login",
@@ -16,6 +19,8 @@ export default function Auth({ register = false }) {
       nav("/dashboard");
     } catch (e) {
       setError(e.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -80,7 +85,9 @@ export default function Auth({ register = false }) {
             }
           />
         )}
-        <button>{register ? "Create account" : "Sign in"}</button>
+        <LoadingButton type="submit" loading={loading}>
+          {register ? "Create account" : "Sign in"}
+        </LoadingButton>
         <small>
           {register ? "Already have an account?" : "New to WatchTogether?"}{" "}
           <Link to={register ? "/login" : "/register"}>

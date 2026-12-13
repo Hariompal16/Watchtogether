@@ -4,11 +4,13 @@ import { Plus, ArrowRight, LogOut, Users } from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import Modal from "../components/Modal";
+import LoadingButton from "../components/LoadingButton";
 export default function Dashboard() {
   const [rooms, setRooms] = useState([]),
     [modal, setModal] = useState(false),
     [form, setForm] = useState({ visibility: "private" }),
     [join, setJoin] = useState(""),
+    [loading, setLoading] = useState(""),
     { user, logout } = useAuth(),
     nav = useNavigate();
   useEffect(() => {
@@ -16,14 +18,24 @@ export default function Dashboard() {
   }, []);
   const create = async (e) => {
     e.preventDefault();
-    const r = await api.post("/rooms", form);
-    nav(`/room/${r.data.room.roomId}`);
+    setLoading("create");
+    try {
+      const r = await api.post("/rooms", form);
+      nav(`/room/${r.data.room.roomId}`);
+    } finally {
+      setLoading("");
+    }
   };
   const resolve = async (e) => {
     e.preventDefault();
-    const key = join.split("/").filter(Boolean).pop();
-    const r = await api.get(`/rooms/resolve/${key}`);
-    nav(`/room/${r.data.room.roomId}`);
+    setLoading("join");
+    try {
+      const key = join.split("/").filter(Boolean).pop();
+      const r = await api.get(`/rooms/resolve/${key}`);
+      nav(`/room/${r.data.room.roomId}`);
+    } finally {
+      setLoading("");
+    }
   };
   return (
     <main className="shell">
@@ -35,19 +47,20 @@ export default function Dashboard() {
             value={join}
             onChange={(e) => setJoin(e.target.value)}
           />
-          <button>Join</button>
+          <LoadingButton type="submit" loading={loading === "join"}>Join</LoadingButton>
         </form>
         <div className="profile">
           <span>{user?.name}</span>
-          <button
+          <LoadingButton
             className="icon"
+            loading={loading === "logout"}
             onClick={async () => {
-              await logout();
-              nav("/login");
+              setLoading("logout");
+              try { await logout(); nav("/login"); } finally { setLoading(""); }
             }}
           >
             <LogOut size={18} />
-          </button>
+          </LoadingButton>
         </div>
       </header>
       <section className="dashboard">
@@ -114,7 +127,7 @@ export default function Dashboard() {
               <option value="private">Private — invite only</option>
               <option value="public">Public — discoverable</option>
             </select>
-            <button className="primary">Create room</button>
+            <LoadingButton className="primary" type="submit" loading={loading === "create"}>Create room</LoadingButton>
           </form>
         </Modal>
       )}
